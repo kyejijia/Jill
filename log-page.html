@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Log Page</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        button:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+        
+        .log-container {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        
+        .timestamp {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        .log-level {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .level-info { background-color: #17a2b8; }
+        .level-success { background-color: #28a745; }
+        .level-warning { background-color: #ffc107; color: #333; }
+        .level-error { background-color: #dc3545; }
+        
+        .clear-btn {
+            margin-top: 15px;
+            align-self: flex-end;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>System Log Monitor</h1>
+        
+        <div class="controls">
+            <button class="btn-info" onclick="addLog('INFO', 'System check completed successfully')">System Check</button>
+            <button class="btn-success" onclick="addLog('SUCCESS', 'Data backup completed')">Backup Data</button>
+            <button class="btn-warning" onclick="addLog('WARNING', 'Low disk space detected')">Check Disk</button>
+            <button class="btn-danger" onclick="addLog('ERROR', 'Connection timeout occurred')">Simulate Error</button>
+            <button class="btn-secondary" onclick="addLog('DEBUG', 'Debug information logged')">Debug Info</button>
+            <button class="btn-primary" onclick="addLog('NOTICE', 'User action performed')">User Action</button>
+        </div>
+        
+        <div class="log-container" id="logContainer">
+            <!-- Log entries will be added here -->
+        </div>
+        
+        <div class="stats">
+            <span>Total Entries: <span id="entryCount">0</span></span>
+            <span>Last Updated: <span id="lastUpdate">Never</span></span>
+        </div>
+        
+        <button class="btn-secondary clear-btn" onclick="clearLogs()">Clear All Logs</button>
+    </div>
+
+    <script>
+        let logEntries = [];
+        
+        function addLog(level, message) {
+            const timestamp = new Date().toLocaleString();
+            const logEntry = {
+                level: level,
+                message: message,
+                timestamp: timestamp
+            };
+            
+            logEntries.unshift(logEntry); // Add to beginning
+            updateLogDisplay();
+            updateStats();
+        }
+        
+        function updateLogDisplay() {
+            const container = document.getElementById('logContainer');
+            container.innerHTML = '';
+            
+            logEntries.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'log-entry';
+                
+                const leftSide = document.createElement('div');
+                leftSide.style.display = 'flex';
+                leftSide.style.alignItems = 'center';
+                leftSide.style.gap = '10px';
+                
+                const levelBadge = document.createElement('span');
+                levelBadge.className = `log-level level-${entry.level.toLowerCase()}`;
+                levelBadge.textContent = entry.level;
+                
+                const messageSpan = document.createElement('span');
+                messageSpan.textContent = entry.message;
+                
+                leftSide.appendChild(levelBadge);
+                leftSide.appendChild(messageSpan);
+                
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'timestamp';
+                timeSpan.textContent = entry.timestamp;
+                
+                entryDiv.appendChild(leftSide);
+                entryDiv.appendChild(timeSpan);
+                
+                container.appendChild(entryDiv);
+            });
+        }
+        
+        function updateStats() {
+            document.getElementById('entryCount').textContent = logEntries.length;
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+        }
+        
+        function clearLogs() {
+            if (logEntries.length === 0) {
+                addLog('INFO', 'Log already empty');
+                return;
+            }
+            
+            const count = logEntries.length;
+            logEntries = [];
+            updateLogDisplay();
+            updateStats();
+            addLog('INFO', `${count} log entries cleared`);
+        }
+        
+        // Initialize with a welcome message
+        addLog('INFO', 'Log system initialized');
+    </script>
+</body>
+</html>
